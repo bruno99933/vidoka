@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma surpresa para você! ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffeef2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+            user-select: none;
+        }
+
+        .container {
+            padding: 20px;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            color: #d63384;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .counter {
+            font-size: 1rem;
+            color: #ff7aa2;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 71, 126, 0.4);
+            transition: transform 0.1s ease, background-color 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background-color: #ff2a65;
+        }
+
+        /* Efeito de tremer para trolar */
+        .shake {
+            animation: shakeEffect 0.3s ease-in-out;
+        }
+
+        @keyframes shakeEffect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* Classes para a tela final */
+        .hidden {
+            display: none !important;
+        }
+
+        .final-screen {
+            animation: fadeIn 1.5s ease forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .final-screen img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 8px solid white;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .final-screen h2 {
+            color: #ff2a65;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .final-screen p {
+            color: #6c757d;
+            font-size: 1.2rem;
+            max-width: 450px;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="game-stage">
+            <h1 id="game-title">Preparei um presente para você...</h1>
+            <div id="game-counter" class="counter">Cliques restantes: 15</div>
+            <button id="troll-btn" class="btn" onclick="nextStep()">Clique aqui para ganhar!</button>
+        </div>
+
+        <div id="final-stage" class="final-screen hidden">
+            <img src="./vidoka.jpg">
+            <h2>Eu te amo muito! ❤️</h2>
+            <p>Obrigado por ser essa pessoa incrível e por ter a paciência para zerar esse joguinho. Cada segundo com você é perfeito!</p>
+        </div>
+    </div>
+
+    <script>
+        let step = 0;
+        let clicksLeft = 15;
+        
+        const btn = document.getElementById('troll-btn');
+        const title = document.getElementById('game-title');
+        const counter = document.getElementById('game-counter');
+        const gameStage = document.getElementById('game-stage');
+        const finalStage = document.getElementById('final-stage');
+
+        // Sequência longa de piadinhas e interações
+        const phases = [
+            { title: "Ué, sumiu? Procura de novo!", btn: "Clica aqui!" },
+            { title: "Nossa, tá rápido né?", btn: "Vem pegar!" },
+            { title: "Ih, errou de novo kkkk", btn: "Tenta aqui!" },
+            { title: "Calma, não desiste!", btn: "Agora vai!" },
+            { title: "Pera, o botão tá fugindo?", btn: "Clica logo!" },
+            { title: "Tá quase acabando, juro!", btn: "Falta pouco!" },
+            // Aqui o contador vai chegar em 9, e na próxima fase a gente trola aumentando os cliques
+            { title: "Gostei desse jogo, vamos aumentar o desafio?", btn: "Calma, o que??", trollClick: true }, 
+            { title: "Pronto, reiniciei os cliques pra ficar mais divertido!", btn: "Não faz isso!", shake: true },
+            { title: "Se você desistir, não ganha o prêmio!", btn: "Clica com raiva!" },
+            { title: "Tá bom, agora tá acabando de verdade.", btn: "Falta bem pouquinho!" },
+            { title: "Mais um... só mais um...", btn: "Penúltimo!" },
+            { title: "Mentira, era o antepenúltimo kkkk", btn: "Não me mata!" },
+            { title: "Ok, o próximo é o clique final!", btn: "Último clique de verdade!" },
+            { title: "Tá bom, parei de brincar de verdade ❤️", btn: "Ver Surpresa! 🥰" }
+        ];
+
+        function nextStep() {
+            // Remove animação de tremer antiga para poder resetar
+            title.classList.remove('shake');
+
+            if (step < phases.length) {
+                const currentPhase = phases[step];
+
+                // Atualiza textos
+                title.innerText = currentPhase.title;
+                btn.innerText = currentPhase.btn;
+
+                // Executa efeitos especiais da fase se houver
+                if (currentPhase.trollClick) {
+                    clicksLeft = 25; // Sobe o contador de sacanagem
+                } else if (currentPhase.shake) {
+                    title.classList.add('shake');
+                    clicksLeft--;
+                } else {
+                    clicksLeft--;
+                }
+
+                // Atualiza o texto do contador
+                counter.innerText = `Cliques restantes: ${clicksLeft}`;
+
+                // Move o botão para uma posição aleatória na tela
+                const padding = 120;
+                const randomX = Math.random() * (window.innerWidth - padding * 2) + padding;
+                const randomY = Math.random() * (window.innerHeight - padding * 2) + padding;
+
+                btn.style.position = 'absolute';
+                btn.style.left = randomX + 'px';
+                btn.style.top = randomY + 'px';
+
+                step++;
+            } else {
+                // Fim do jogo, mostra o amor da sua vida
+                gameStage.classList.add('hidden');
+                finalStage.classList.remove('hidden');
+                document.body.style.backgroundColor = '#fff0f3';
+                btn.style.position = 'static'; // Reseta o botão se precisar
+            }
+        }
+    </script>
+</body>
+</html>
